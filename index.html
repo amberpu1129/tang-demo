@@ -585,6 +585,10 @@
     height: 100%;
     object-fit: cover;
     object-position: center top;
+    transition: opacity 0.16s ease;
+  }
+  .portrait-frame img.loading {
+    opacity: 0;
   }
   .dialogue-box {
     flex: 1;
@@ -1387,10 +1391,75 @@
     });
   }
 
+  // ==================== IMAGE PRELOADER & CACHE ====================
+  const IMAGE_CACHE = new Map();
+  let portraitReqId = 0;
+
+  function preloadImage(url) {
+    if (!url) return Promise.resolve();
+    const existing = IMAGE_CACHE.get(url);
+    if (existing) {
+      if (existing.complete && existing.naturalWidth > 0) return Promise.resolve(existing);
+      return existing._promise || Promise.resolve(existing);
+    }
+    const img = new Image();
+    img.decoding = 'async';
+    const p = new Promise(resolve => {
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(img);
+    });
+    img._promise = p;
+    img.src = url;
+    IMAGE_CACHE.set(url, img);
+    return p;
+  }
+
+  function isImageReady(url) {
+    const img = IMAGE_CACHE.get(url);
+    return !!(img && img.complete && img.naturalWidth > 0);
+  }
+
+  async function startBackgroundPreload() {
+    const mode = isPortrait() ? 'port' : 'land';
+    // Priority 1: map + all 9 character portraits + items (fast dialogue switching)
+    const priorityUrls = [
+      pickAsset('map'),
+      ...Object.values(ASSETS.portraits),
+      ASSETS.item_flour,
+      ASSETS.item_bowl
+    ];
+    // Priority 2: all scene & book images for current orientation
+    const sceneUrls = [];
+    for (const [k, v] of Object.entries(ASSETS)) {
+      if (k === 'portraits' || k === 'title' || k === 'map') continue;
+      if (v && typeof v === 'object' && v[mode]) {
+        sceneUrls.push(v[mode]);
+      }
+    }
+    const runBatch = async (urls, concurrency) => {
+      let i = 0;
+      const worker = async () => {
+        while (i < urls.length) {
+          const url = urls[i++];
+          await preloadImage(url);
+        }
+      };
+      await Promise.all(Array.from({ length: concurrency }, worker));
+    };
+    await runBatch(priorityUrls, 4);
+    await runBatch(sceneUrls, 3);
+  }
+
   // ==================== DIALOGUE ENGINE ====================
   function startDialogue(lines, onFinish) {
     dialogueQueue = [...lines];
     dialogueCallback = onFinish || null;
+    // Immediately prioritize portraits used in this dialogue
+    lines.forEach(l => {
+      if (l.portrait && ASSETS.portraits[l.portrait]) {
+        preloadImage(ASSETS.portraits[l.portrait]);
+      }
+    });
     $('#dialogue-layer').classList.add('active');
     renderNextLine();
   }
@@ -1415,9 +1484,25 @@
     $('#dialogue-text').textContent = line.text || '';
 
     const pFrame = $('#portrait-frame');
+    const pImg = $('#portrait-img');
+    const reqId = ++portraitReqId;
     if (line.portrait && ASSETS.portraits[line.portrait]) {
-      $('#portrait-img').src = ASSETS.portraits[line.portrait];
+      const targetUrl = ASSETS.portraits[line.portrait];
       pFrame.classList.add('show');
+      if (pImg.getAttribute('src') === targetUrl && pImg.complete && pImg.naturalWidth > 0) {
+        pImg.classList.remove('loading');
+      } else if (isImageReady(targetUrl)) {
+        pImg.src = targetUrl;
+        pImg.classList.remove('loading');
+      } else {
+        // Hide previous character immediately so speaker & portrait never mismatch
+        pImg.classList.add('loading');
+        preloadImage(targetUrl).then(() => {
+          if (reqId !== portraitReqId) return;
+          pImg.src = targetUrl;
+          pImg.classList.remove('loading');
+        });
+      }
     } else {
       pFrame.classList.remove('show');
     }
@@ -2056,6 +2141,7 @@
 
   // Init
   refreshTitleUI();
+  setTimeout(startBackgroundPreload, 300);
 })();
 </script>
 </body>
