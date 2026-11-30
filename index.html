@@ -1,0 +1,2062 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>大唐凤影 · 九成宫支线《泉声依旧》</title>
+<style>
+  :root {
+    --paper: #f6efe0;
+    --paper-deep: #ece1cb;
+    --ink: #2c241c;
+    --ink-soft: #5c4b3b;
+    --border: #9c8465;
+    --border-light: rgba(156, 132, 101, 0.45);
+    --vermilion: #a83328;
+    --vermilion-glow: rgba(168, 51, 40, 0.38);
+    --jade: #3c6e57;
+    --gold: #c99d56;
+    --shadow-heavy: 0 14px 40px rgba(20, 14, 8, 0.48);
+    --font-serif: "STKaiti", "KaiTi", "Songti SC", "SimSun", "Noto Serif SC", serif;
+    --font-calligraphy: "STXingkai", "FZXingKai-S04S", "STKaiti", "KaiTi", serif;
+    --font-ui: "Songti SC", "STSong", "SimSun", "Microsoft YaHei", serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #16120e;
+    color: var(--ink);
+    font-family: var(--font-ui);
+  }
+
+  #app {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: #16120e;
+  }
+
+  /* ==================== SCREENS ==================== */
+  .screen {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.55s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .screen.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* ==================== TITLE SCREEN ==================== */
+  #screen-title {
+    background: #14100c;
+  }
+  .title-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 6s ease-out;
+  }
+  #screen-title.active .title-bg {
+    transform: scale(1.03);
+  }
+  .title-vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 24% 45%, rgba(20, 14, 9, 0.42) 0%, rgba(20, 14, 9, 0.08) 48%, rgba(16, 12, 8, 0.35) 100%);
+    pointer-events: none;
+  }
+  .title-overlay {
+    position: absolute;
+    left: 8%;
+    top: 50%;
+    transform: translateY(-52%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    z-index: 2;
+  }
+  .title-calligraphy-wrap {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+  }
+  .title-vertical {
+    writing-mode: vertical-rl;
+    font-family: var(--font-calligraphy);
+    font-size: clamp(56px, 8.2vw, 112px);
+    letter-spacing: 0.14em;
+    line-height: 1.05;
+    color: #fdf8eb;
+    text-shadow:
+      0 4px 20px rgba(24, 16, 8, 0.72),
+      0 1px 4px rgba(24, 16, 8, 0.9);
+    font-weight: 400;
+  }
+  .title-seal {
+    width: 34px;
+    padding: 6px 4px;
+    background: var(--vermilion);
+    color: #fbf3e4;
+    font-family: "STXinwei", "STKaiti", serif;
+    font-size: 16px;
+    line-height: 1.15;
+    text-align: center;
+    border-radius: 3px;
+    border: 1.5px solid rgba(255, 240, 220, 0.45);
+    box-shadow: 0 3px 10px rgba(100, 20, 12, 0.45);
+    margin-bottom: 14px;
+  }
+  .title-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .btn-plaque {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 13px 32px;
+    background: rgba(246, 239, 224, 0.93);
+    color: var(--ink);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: var(--font-calligraphy);
+    font-size: clamp(22px, 2.5vw, 30px);
+    letter-spacing: 0.12em;
+    cursor: pointer;
+    box-shadow: 0 8px 26px rgba(20, 14, 8, 0.42), inset 0 0 0 3px rgba(255, 252, 244, 0.65);
+    transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+  }
+  .btn-plaque:hover {
+    background: #fcf7ec;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(20, 14, 8, 0.52), inset 0 0 0 3px rgba(255, 252, 244, 0.85);
+  }
+  .btn-plaque:active {
+    transform: translateY(0);
+  }
+  .btn-plaque-icon {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+  .btn-sub-link {
+    background: rgba(24, 18, 12, 0.52);
+    color: #e8dcc6;
+    border: 1px solid rgba(232, 220, 198, 0.35);
+    padding: 6px 16px;
+    border-radius: 99px;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-sub-link:hover {
+    background: rgba(24, 18, 12, 0.78);
+  }
+
+  /* ==================== MAP SCREEN ==================== */
+  #screen-map {
+    background: #1d1812;
+    flex-direction: column;
+  }
+  .top-hud {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    pointer-events: none;
+    background: linear-gradient(to bottom, rgba(20, 15, 10, 0.62) 0%, rgba(20, 15, 10, 0) 100%);
+  }
+  .top-hud > * {
+    pointer-events: auto;
+  }
+  .hud-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: rgba(246, 239, 224, 0.94);
+    color: var(--ink);
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(18, 12, 6, 0.28);
+    transition: transform 0.16s, background 0.16s;
+  }
+  .hud-btn:hover {
+    background: #fffaf0;
+    transform: translateY(-1px);
+  }
+  .hud-progress {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 18px;
+    background: rgba(246, 239, 224, 0.92);
+    border: 1.5px solid var(--border);
+    border-radius: 99px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    box-shadow: 0 4px 14px rgba(18, 12, 6, 0.24);
+  }
+  .hud-progress strong {
+    color: var(--vermilion);
+    font-weight: 700;
+  }
+  .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .map-scroll-viewport {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .map-stage {
+    position: relative;
+    width: max(100vw, calc(100vh * 16 / 9));
+    height: max(100vh, calc(100vw * 9 / 16));
+    flex-shrink: 0;
+    transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+    transform-origin: 45% 88%;
+  }
+  .map-stage.intro-zoom {
+    transform: scale(1.65);
+  }
+  .map-img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+  }
+
+  /* Map Hotspots aligned to v9.png exact icon centers */
+  .map-node {
+    position: absolute;
+    width: 4.7%;
+    aspect-ratio: 1 / 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 2px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    z-index: 5;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  .map-node:hover {
+    transform: translate(-50%, -50%) scale(1.13);
+    border-color: var(--vermilion);
+    box-shadow: 0 0 0 5px rgba(168, 51, 40, 0.22), 0 4px 14px rgba(40, 20, 8, 0.35);
+  }
+  .map-node.locked {
+    background: rgba(246, 239, 224, 0.62);
+    border-color: rgba(156, 132, 101, 0.35);
+  }
+  .map-node.locked:hover {
+    border-color: var(--border);
+    box-shadow: 0 0 0 4px rgba(156, 132, 101, 0.2);
+  }
+
+  /* Clean Xuan-paper checkmark badge covering the pre-baked red '?' dot when done */
+  .done-cover {
+    position: absolute;
+    top: -12%;
+    right: -14%;
+    width: 42%;
+    height: 42%;
+    border-radius: 50%;
+    background: var(--jade);
+    color: #fdf8ec;
+    border: 1.5px solid #f6efe0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(9px, 0.9vw, 13px);
+    font-weight: 700;
+    box-shadow: 0 2px 5px rgba(20, 35, 25, 0.35);
+    pointer-events: none;
+  }
+  .map-node.done .done-cover {
+    display: flex;
+  }
+
+  /* Subtle pulse ring for undone main nodes */
+  .map-node:not(.done):not(.locked)::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(168, 51, 40, 0.45);
+    animation: nodePulse 2.4s infinite ease-out;
+    pointer-events: none;
+  }
+  @keyframes nodePulse {
+    0% { transform: scale(0.95); opacity: 0.7; }
+    70% { transform: scale(1.22); opacity: 0; }
+    100% { transform: scale(1.22); opacity: 0; }
+  }
+
+  .node-tooltip {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 8px);
+    transform: translateX(-50%) translateY(4px);
+    white-space: nowrap;
+    padding: 4px 10px;
+    border-radius: 5px;
+    background: rgba(34, 26, 19, 0.92);
+    color: #f6efe0;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.16s, transform 0.16s;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  }
+  .map-node:hover .node-tooltip {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Mobile quick-nav bar for portrait mode */
+  .mobile-map-nav {
+    display: none;
+    position: fixed;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 25;
+    background: rgba(246, 239, 224, 0.94);
+    border: 1.5px solid var(--border);
+    border-radius: 99px;
+    padding: 5px 8px;
+    gap: 6px;
+    box-shadow: 0 6px 20px rgba(15, 10, 6, 0.35);
+  }
+  .mobile-map-nav button {
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 99px;
+    cursor: pointer;
+  }
+  .mobile-map-nav button.active {
+    background: var(--vermilion);
+    color: #fbf5e8;
+  }
+
+  /* ==================== SCENE SCREEN ==================== */
+  #screen-scene {
+    background: #120e0b;
+  }
+  .scene-viewport {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+  .scene-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease;
+  }
+  .scene-img.fade-layer {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .scene-img.fade-layer.visible {
+    opacity: 1;
+  }
+  .scene-img.zoom-stele {
+    transform: scale(1.22);
+    transform-origin: 45% 42%;
+  }
+  .scene-img.zoom-spring {
+    transform: scale(1.1);
+    transform-origin: 60% 78%;
+  }
+
+  .scene-top-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    background: linear-gradient(to bottom, rgba(18, 13, 9, 0.55) 0%, transparent 100%);
+    pointer-events: none;
+  }
+  .scene-top-bar > * {
+    pointer-events: auto;
+  }
+  .scene-loc-badge {
+    padding: 6px 16px;
+    background: rgba(28, 21, 15, 0.72);
+    color: #f6efe0;
+    border: 1px solid rgba(246, 239, 224, 0.3);
+    border-radius: 99px;
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    backdrop-filter: blur(4px);
+  }
+
+  /* In-scene clickable hotspot button */
+  .scene-hotspot {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    z-index: 15;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: rgba(246, 239, 224, 0.94);
+    color: var(--ink);
+    border: 1.5px solid var(--vermilion);
+    border-radius: 99px;
+    font-family: var(--font-ui);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    box-shadow: 0 0 0 6px rgba(168, 51, 40, 0.22), 0 8px 22px rgba(20, 12, 6, 0.42);
+    animation: hotspotFloat 2.4s ease-in-out infinite;
+    transition: transform 0.18s, background 0.18s;
+  }
+  .scene-hotspot:hover {
+    background: #fffaf0;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+  .hotspot-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--vermilion);
+    box-shadow: 0 0 8px var(--vermilion);
+  }
+  @keyframes hotspotFloat {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(168, 51, 40, 0.25), 0 8px 22px rgba(20, 12, 6, 0.42); }
+    50% { box-shadow: 0 0 0 11px rgba(168, 51, 40, 0.06), 0 10px 26px rgba(20, 12, 6, 0.5); }
+  }
+
+  /* Monument Info Card (古迹说明卡) */
+  .monument-card {
+    position: absolute;
+    left: 50%;
+    bottom: 28px;
+    transform: translateX(-50%);
+    width: min(680px, calc(100vw - 32px));
+    background: rgba(246, 239, 224, 0.95);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 22px 26px;
+    box-shadow: var(--shadow-heavy), inset 0 0 0 4px rgba(255, 250, 240, 0.55);
+    z-index: 18;
+    animation: slideUp 0.35s ease;
+  }
+  .monument-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .monument-title {
+    font-family: var(--font-serif);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .monument-tag {
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--vermilion);
+    color: #fdf6e8;
+    font-family: var(--font-ui);
+    font-weight: 500;
+  }
+  .monument-text {
+    font-size: 16px;
+    line-height: 1.8;
+    color: #3a2f24;
+    margin-bottom: 16px;
+  }
+  .monument-actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  /* ==================== DIALOGUE BOX ==================== */
+  .dialogue-layer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    padding: 0 18px 20px;
+    display: none;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .dialogue-layer.active {
+    display: flex;
+  }
+  .dialogue-shell {
+    position: relative;
+    width: min(860px, 100%);
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    pointer-events: auto;
+    animation: slideUp 0.28s ease;
+  }
+  .portrait-frame {
+    width: 122px;
+    height: 158px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a221a;
+    border: 2.5px solid var(--paper);
+    outline: 1.5px solid var(--border);
+    box-shadow: 0 10px 26px rgba(14, 10, 6, 0.52);
+    display: none;
+  }
+  .portrait-frame.show {
+    display: block;
+  }
+  .portrait-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+  .dialogue-box {
+    flex: 1;
+    min-height: 132px;
+    background: rgba(246, 239, 224, 0.96);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 24px 16px;
+    box-shadow: var(--shadow-heavy), inset 0 0 0 3px rgba(255, 251, 242, 0.55);
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .speaker-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .speaker-name {
+    font-family: var(--font-serif);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--vermilion);
+    letter-spacing: 0.1em;
+  }
+  .speaker-era {
+    font-size: 12px;
+    color: var(--ink-soft);
+    background: rgba(156, 132, 101, 0.16);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .dialogue-text {
+    font-size: 17px;
+    line-height: 1.75;
+    color: var(--ink);
+    letter-spacing: 0.03em;
+    min-height: 56px;
+  }
+  .dialogue-next {
+    align-self: flex-end;
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-top: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    animation: blinkNext 1.4s ease-in-out infinite;
+  }
+  @keyframes blinkNext {
+    0%, 100% { opacity: 0.5; transform: translateX(0); }
+    50% { opacity: 1; transform: translateX(3px); }
+  }
+
+  /* Dialogue Choices */
+  .choices-wrap {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .choices-wrap.active {
+    display: flex;
+  }
+  .choice-btn {
+    text-align: left;
+    padding: 10px 16px;
+    background: #fcf7ec;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    font-family: var(--font-ui);
+    font-size: 15px;
+    color: var(--ink);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background 0.16s, border-color 0.16s, transform 0.16s;
+  }
+  .choice-btn:hover {
+    background: #fffdf7;
+    border-color: var(--vermilion);
+    transform: translateX(3px);
+  }
+  .choice-btn .choice-tag {
+    font-size: 12px;
+    color: var(--jade);
+  }
+
+  /* ==================== MODALS (COLLECTION / ITEM / JOURNAL / ACHIEVEMENT) ==================== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(16, 12, 8, 0.78);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  #modal-book {
+    z-index: 70;
+  }
+  #modal-item {
+    z-index: 75;
+  }
+  .modal-backdrop.active {
+    display: flex;
+    animation: fadeIn 0.25s ease;
+  }
+
+  /* Book spread viewer */
+  .book-modal {
+    position: relative;
+    max-width: 960px;
+    width: 100%;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .book-modal img {
+    max-width: 100%;
+    max-height: 76vh;
+    border-radius: 8px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65);
+    object-fit: contain;
+  }
+  .book-caption {
+    color: #f6efe0;
+    font-size: 15px;
+    letter-spacing: 0.08em;
+    text-align: center;
+  }
+
+  /* Item popup (flour / finished bowl) */
+  .item-modal {
+    width: min(440px, 92vw);
+    background: var(--paper);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 26px 24px 22px;
+    text-align: center;
+    box-shadow: var(--shadow-heavy), inset 0 0 0 4px rgba(255, 251, 242, 0.6);
+  }
+  .item-modal-img {
+    width: 170px;
+    height: 170px;
+    object-fit: contain;
+    margin: 6px auto 12px;
+    display: block;
+    filter: drop-shadow(0 10px 18px rgba(40, 25, 12, 0.26));
+  }
+  .item-modal h3 {
+    font-family: var(--font-serif);
+    font-size: 22px;
+    color: var(--vermilion);
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+  .item-modal p {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--ink-soft);
+    margin-bottom: 18px;
+  }
+  .modal-btn-row {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .btn-primary {
+    padding: 9px 22px;
+    background: var(--vermilion);
+    color: #fcf6ea;
+    border: 1px solid #8a261d;
+    border-radius: 6px;
+    font-family: var(--font-ui);
+    font-size: 15px;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: background 0.16s, transform 0.16s;
+  }
+  .btn-primary:hover {
+    background: #be3a2d;
+    transform: translateY(-1px);
+  }
+  .btn-secondary {
+    padding: 9px 20px;
+    background: #fcf7ec;
+    color: var(--ink);
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    font-family: var(--font-ui);
+    font-size: 15px;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: background 0.16s;
+  }
+  .btn-secondary:hover {
+    background: #fffdf7;
+  }
+
+  /* Journal Modal (行簿) */
+  .journal-modal {
+    width: min(760px, 94vw);
+    max-height: 86vh;
+    background: var(--paper);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: var(--shadow-heavy);
+  }
+  .journal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 22px;
+    background: var(--paper-deep);
+    border-bottom: 1.5px solid var(--border-light);
+  }
+  .journal-head h2 {
+    font-family: var(--font-serif);
+    font-size: 22px;
+    letter-spacing: 0.14em;
+    color: var(--ink);
+  }
+  .journal-tabs {
+    display: flex;
+    gap: 8px;
+    padding: 12px 22px 0;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .journal-tab {
+    padding: 8px 16px;
+    border: none;
+    background: transparent;
+    color: var(--ink-soft);
+    font-family: var(--font-ui);
+    font-size: 15px;
+    cursor: pointer;
+    border-bottom: 2.5px solid transparent;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .journal-tab.active {
+    color: var(--vermilion);
+    font-weight: 700;
+    border-bottom-color: var(--vermilion);
+  }
+  .journal-body {
+    padding: 18px 22px 24px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .journal-entry {
+    background: #fcf8ef;
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .journal-entry.locked-entry {
+    opacity: 0.55;
+  }
+  .journal-entry h4 {
+    font-family: var(--font-serif);
+    font-size: 17px;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .journal-entry p {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+
+  /* ==================== TOAST ==================== */
+  .toast-stack {
+    position: fixed;
+    top: 66px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .toast {
+    padding: 9px 22px;
+    background: rgba(30, 22, 16, 0.92);
+    color: #fbf4e4;
+    border: 1px solid var(--gold);
+    border-radius: 99px;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    animation: toastIn 0.28s ease;
+  }
+
+  /* Cooking step banner */
+  .cook-panel {
+    position: absolute;
+    left: 50%;
+    bottom: 26px;
+    transform: translateX(-50%);
+    width: min(620px, calc(100vw - 32px));
+    background: rgba(246, 239, 224, 0.95);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 24px;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: var(--shadow-heavy);
+    animation: slideUp 0.3s ease;
+  }
+  .cook-steps-dots {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .cook-pill {
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: rgba(156, 132, 101, 0.16);
+  }
+  .cook-pill.current {
+    background: var(--vermilion);
+    color: #fbf4e4;
+    font-weight: 600;
+  }
+  .cook-pill.done {
+    background: var(--jade);
+    color: #fbf4e4;
+  }
+  .cook-desc {
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--ink);
+  }
+  .cook-actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ==================== MOBILE PORTRAIT ADAPTATION ==================== */
+  @media (max-aspect-ratio: 1/1) {
+    .title-overlay {
+      left: 50%;
+      top: 10%;
+      transform: translateX(-50%);
+      gap: 20px;
+    }
+    .title-vertical {
+      writing-mode: horizontal-tb;
+      font-size: clamp(46px, 13vw, 68px);
+      letter-spacing: 0.16em;
+    }
+    .title-seal {
+      margin-bottom: 6px;
+      width: 28px;
+      font-size: 13px;
+    }
+    .hud-progress {
+      display: none;
+    }
+    .map-scroll-viewport {
+      overflow-x: auto;
+      overflow-y: hidden;
+      justify-content: flex-start;
+      -webkit-overflow-scrolling: touch;
+    }
+    .map-stage {
+      height: 100vh;
+      width: calc(100vh * 16 / 9);
+    }
+    .mobile-map-nav {
+      display: inline-flex;
+    }
+    .dialogue-shell {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .portrait-frame {
+      width: 84px;
+      height: 108px;
+    }
+    .dialogue-box {
+      width: 100%;
+      min-height: 112px;
+      padding: 14px 16px 12px;
+    }
+    .dialogue-text {
+      font-size: 15px;
+    }
+    .scene-img.zoom-stele {
+      transform: scale(1.16);
+      transform-origin: 32% 40%;
+    }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ==================== 0. TITLE SCREEN ==================== -->
+  <section id="screen-title" class="screen active">
+    <img id="title-bg-img" class="title-bg" alt="大唐凤影">
+    <div class="title-vignette"></div>
+    <div class="title-overlay">
+      <div class="title-calligraphy-wrap">
+        <h1 class="title-vertical">大唐凤影</h1>
+        <div class="title-seal">凤影</div>
+      </div>
+      <div class="title-actions">
+        <button id="btn-start-branch" class="btn-plaque">
+          <svg class="btn-plaque-icon" viewBox="0 0 24 24" fill="none" stroke="#3c2e22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-5 9 5"/>
+            <path d="M5 10h14"/>
+            <path d="M7 10v9M17 10v9"/>
+            <path d="M10 19v-5h4v5"/>
+            <path d="M3 19h18"/>
+            <circle cx="12" cy="7.2" r="1.2" fill="#a83328" stroke="none"/>
+          </svg>
+          <span id="btn-start-label">开启九成宫支线</span>
+        </button>
+        <button id="btn-reset-title" class="btn-sub-link" style="display:none;">重新开始九成宫支线</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 1. MAP SCREEN ==================== -->
+  <section id="screen-map" class="screen">
+    <div class="top-hud">
+      <button id="btn-back-changan" class="hud-btn">← 返回长安</button>
+      <div class="hud-progress" id="hud-progress">
+        <span>永徽三年 · 九成宫</span>
+        <span>回忆 <strong id="cnt-mem">0/2</strong></span>
+        <span>古迹 <strong id="cnt-site">0/2</strong></span>
+        <span>收藏 <strong id="cnt-col">0/3</strong></span>
+        <span>总探索 <strong id="cnt-all">0/9</strong></span>
+      </div>
+      <div class="hud-right">
+        <button id="btn-open-journal" class="hud-btn">行簿</button>
+        <button id="btn-reset-map" class="hud-btn" title="清除进度重玩">重玩</button>
+      </div>
+    </div>
+
+    <div class="map-scroll-viewport" id="map-scroll">
+      <div class="map-stage" id="map-stage">
+        <img class="map-img" src="assets/s01.jpg" alt="九成宫舆图">
+
+        <!-- 碑前 (左) -->
+        <button class="map-node" data-id="beiqian_memory" style="left:11.75%; top:74.3%;">
+          <span class="done-cover">✓</span>
+          <span class="node-tooltip">碑前 · 回忆（632 杖探醴泉）</span>
+        </button>
+        <button class="map-node" data-id="beiqian_collect" style="left:16.75%; top:74.3%;">
+          <span class="done-cover">✓</span>
+          <span class="node-tooltip">碑前 · 收藏（九成宫醴泉铭）</span>
+        </button>
+
+        <!-- 醴泉 (左中) -->
+        <button class="map-node" data-id="liquan_site" style="left:32.1%; top:78.6%;">
+          <span class="done-cover">✓</span>
+          <span class="node-tooltip">醴泉 · 古迹打卡</span>
+        </button>
+
+        <!-- 行宫 (中上) -->
+        <button class="map-node" data-id="xinggong_site" style="left:60.05%; top:21.7%;">
+          <span class="done-cover">✓</span>
+          <span class="node-tooltip">行宫 · 古迹打卡</span>
+        </button>
+        <button class="map-node" data-id="xinggong_memory" style="left:65.0%; top:21.7%;">
+          <span class="done-cover">✓</span>
+          <span class="node-tooltip">行宫 · 回忆（634 病榻守礼）</span>
+        </button>
+        <button class="map-node" data-id="xinggong_collect" style="left:69.95%; top:21.7%;">
+          <span class="done-cover">✓</span>
+          <span class="node-tooltip">行宫 · 收藏（莲花纹瓦当）</span>
+        </button>
+        <button class="map-node" data-id="xinggong_talk" style="left:74.95%; top:21.7%;">
+          <span class="done-cover">✓</span>
+          <span class="node-tooltip">行宫 · 与宫苑旧人交谈</span>
+        </button>
+
+        <!-- 灶间 (右) -->
+        <button class="map-node" data-id="zaojian_cook" style="left:81.8%; top:80.1%;">
+          <span class="done-cover">✓</span>
+          <span class="node-tooltip">灶间 · 烹饪水引</span>
+        </button>
+        <button class="map-node" data-id="zaojian_collect" style="left:86.75%; top:80.1%;">
+          <span class="done-cover">✓</span>
+          <span class="node-tooltip">灶间 · 同食水引 &amp; 食方</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-map-nav" id="mobile-map-nav">
+      <button data-pan="0" class="active">碑前</button>
+      <button data-pan="0.22">醴泉</button>
+      <button data-pan="0.62">行宫</button>
+      <button data-pan="1">灶间</button>
+    </div>
+  </section>
+
+  <!-- ==================== 2. SCENE SCREEN ==================== -->
+  <section id="screen-scene" class="screen">
+    <div class="scene-viewport">
+      <img id="scene-bg-main" class="scene-img" alt="场景">
+      <img id="scene-bg-fade" class="scene-img fade-layer" alt="转场">
+
+      <div class="scene-top-bar">
+        <button id="btn-scene-back" class="hud-btn">← 返回舆图</button>
+        <div class="scene-loc-badge" id="scene-loc-badge">九成宫</div>
+      </div>
+
+      <div id="scene-dynamic-layer"></div>
+    </div>
+  </section>
+
+  <!-- ==================== DIALOGUE OVERLAY ==================== -->
+  <div id="dialogue-layer" class="dialogue-layer">
+    <div class="dialogue-shell">
+      <div id="portrait-frame" class="portrait-frame">
+        <img id="portrait-img" alt="角色立绘">
+      </div>
+      <div id="dialogue-box" class="dialogue-box">
+        <div>
+          <div class="speaker-row">
+            <span id="speaker-name" class="speaker-name"></span>
+            <span id="speaker-era" class="speaker-era"></span>
+          </div>
+          <div id="dialogue-text" class="dialogue-text"></div>
+          <div id="choices-wrap" class="choices-wrap"></div>
+        </div>
+        <div id="dialogue-next" class="dialogue-next">点击继续 ▸</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+  <div id="modal-book" class="modal-backdrop">
+    <div class="book-modal">
+      <img id="book-img" alt="行簿收藏">
+      <div id="book-caption" class="book-caption"></div>
+      <div class="modal-btn-row">
+        <button id="btn-book-close" class="btn-primary">收入行簿</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-item" class="modal-backdrop">
+    <div class="item-modal">
+      <img id="item-img" class="item-modal-img" alt="道具">
+      <h3 id="item-title"></h3>
+      <p id="item-desc"></p>
+      <div id="item-actions" class="modal-btn-row"></div>
+    </div>
+  </div>
+
+  <div id="modal-journal" class="modal-backdrop">
+    <div class="journal-modal">
+      <div class="journal-head">
+        <h2>贺拔宣 · 行簿</h2>
+        <button id="btn-journal-close" class="btn-secondary">合上行簿</button>
+      </div>
+      <div class="journal-tabs">
+        <button class="journal-tab active" data-tab="memories">往昔回忆</button>
+        <button class="journal-tab" data-tab="sites">古迹地标</button>
+        <button class="journal-tab" data-tab="collections">器物食方</button>
+      </div>
+      <div class="journal-body" id="journal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast-stack" class="toast-stack"></div>
+</div>
+
+<script>
+(() => {
+  // ==================== ASSETS ====================
+  const ASSETS = {
+    title: {
+      land: 'assets/s02.jpg',
+      port: 'assets/s03.jpg'
+    },
+    liquan: {
+      land: 'assets/s04.jpg',
+      port: 'assets/s05.jpg'
+    },
+    mem632_1: {
+      land: 'assets/s06.jpg',
+      port: 'assets/s07.jpg'
+    },
+    mem632_2: {
+      land: 'assets/s08.jpg',
+      port: 'assets/s09.jpg'
+    },
+    mem634: {
+      land: 'assets/s10.jpg',
+      port: 'assets/s11.jpg'
+    },
+    xinggong: {
+      land: 'assets/s12.jpg',
+      port: 'assets/s13.jpg'
+    },
+    wadang: {
+      land: 'assets/s14.jpg',
+      port: 'assets/s15.jpg'
+    },
+    zaojian: {
+      land: 'assets/s16.jpg',
+      port: 'assets/s17.jpg'
+    },
+    cook_1: {
+      land: 'assets/s18.jpg',
+      port: 'assets/s19.jpg'
+    },
+    cook_2: {
+      land: 'assets/s20.jpg',
+      port: 'assets/s21.jpg'
+    },
+    cook_3: {
+      land: 'assets/s22.jpg',
+      port: 'assets/s23.jpg'
+    },
+    eat_together: {
+      land: 'assets/s24.jpg',
+      port: 'assets/s25.jpg'
+    },
+    book_stele: {
+      land: 'assets/c26.jpg',
+      port: 'assets/c27.jpg'
+    },
+    book_wadang: {
+      land: 'assets/c28.jpg',
+      port: 'assets/c29.jpg'
+    },
+    book_shuiyin: {
+      land: 'assets/c30.jpg',
+      port: 'assets/c31.jpg'
+    },
+    item_flour: 'assets/c32.png',
+    item_bowl: 'assets/c33.png',
+    portraits: {
+      taizong_632: 'assets/p34.jpg',
+      taizong_634: 'assets/p35.jpg',
+      empress_632: 'assets/p36.jpg',
+      empress_634: 'assets/p37.jpg',
+      protag_632: 'assets/p38.jpg',
+      protag_634: 'assets/p39.jpg',
+      protag_652: 'assets/p40.jpg',
+      chengqian_634: 'assets/p41.jpg',
+      attendant_652: 'assets/p42.jpg'
+    }
+  };
+
+  const STORAGE_KEY = 'datang_fengying_jiuchenggong_v1';
+
+  const defaultState = () => ({
+    started: false,
+    introPlayed: false,
+    endingPlayed: false,
+    allClearShown: false,
+    hasFlour: false,
+    hasCooked: false,
+    returnedOnce: false,
+    talkedStatus: false,
+    done: {
+      beiqian_memory: false,
+      beiqian_collect: false,
+      liquan_site: false,
+      xinggong_site: false,
+      xinggong_memory: false,
+      xinggong_collect: false,
+      xinggong_talk: false,
+      zaojian_cook: false,
+      zaojian_collect: false
+    }
+  });
+
+  let state = loadState();
+  let currentSceneAssetKey = null;
+  let currentBookAssetKey = null;
+  let dialogueQueue = [];
+  let dialogueCallback = null;
+  let activeJournalTab = 'memories';
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      return { ...defaultState(), ...parsed, done: { ...defaultState().done, ...(parsed.done || {}) } };
+    } catch {
+      return defaultState();
+    }
+  }
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+  }
+
+  function isPortrait() {
+    return window.innerHeight > window.innerWidth;
+  }
+  function pickAsset(key) {
+    const entry = ASSETS[key];
+    if (!entry) return '';
+    if (typeof entry === 'string') return entry;
+    return isPortrait() ? entry.port : entry.land;
+  }
+
+  // ==================== UI HELPERS ====================
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+  function showToast(msg, duration = 2600) {
+    const stack = $('#toast-stack');
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    stack.appendChild(el);
+    setTimeout(() => {
+      el.style.transition = 'opacity 0.35s';
+      el.style.opacity = '0';
+      setTimeout(() => el.remove(), 360);
+    }, duration);
+  }
+
+  function switchScreen(id) {
+    $$('.screen').forEach(s => s.classList.remove('active'));
+    $(`#${id}`).classList.add('active');
+    if (id === 'screen-map') {
+      refreshMapUI();
+    } else if (id === 'screen-title') {
+      refreshTitleUI();
+    }
+  }
+
+  function refreshTitleUI() {
+    $('#title-bg-img').src = pickAsset('title');
+    const hasProgress = state.started || Object.values(state.done).some(Boolean);
+    $('#btn-start-label').textContent = hasProgress ? '继续探索九成宫' : '开启九成宫支线';
+    $('#btn-reset-title').style.display = hasProgress ? 'inline-block' : 'none';
+  }
+
+  function refreshMapUI() {
+    const d = state.done;
+    const memCnt = (d.beiqian_memory ? 1 : 0) + (d.xinggong_memory ? 1 : 0);
+    const siteCnt = (d.liquan_site ? 1 : 0) + (d.xinggong_site ? 1 : 0);
+    const colCnt = (d.beiqian_collect ? 1 : 0) + (d.xinggong_collect ? 1 : 0) + (d.zaojian_collect ? 1 : 0);
+    const total = Object.values(d).filter(Boolean).length;
+
+    $('#cnt-mem').textContent = `${memCnt}/2`;
+    $('#cnt-site').textContent = `${siteCnt}/2`;
+    $('#cnt-col').textContent = `${colCnt}/3`;
+    $('#cnt-all').textContent = `${total}/9`;
+
+    $$('.map-node').forEach(btn => {
+      const id = btn.dataset.id;
+      btn.classList.toggle('done', !!d[id]);
+      if (id === 'zaojian_collect') {
+        btn.classList.toggle('locked', !state.hasCooked && !d.zaojian_collect);
+      } else {
+        btn.classList.remove('locked');
+      }
+    });
+  }
+
+  // ==================== DIALOGUE ENGINE ====================
+  function startDialogue(lines, onFinish) {
+    dialogueQueue = [...lines];
+    dialogueCallback = onFinish || null;
+    $('#dialogue-layer').classList.add('active');
+    renderNextLine();
+  }
+
+  function renderNextLine() {
+    const choicesWrap = $('#choices-wrap');
+    choicesWrap.classList.remove('active');
+    choicesWrap.innerHTML = '';
+
+    if (dialogueQueue.length === 0) {
+      closeDialogue();
+      const cb = dialogueCallback;
+      dialogueCallback = null;
+      if (cb) cb();
+      return;
+    }
+
+    const line = dialogueQueue.shift();
+    $('#speaker-name').textContent = line.speaker || '';
+    $('#speaker-era').textContent = line.era || '';
+    $('#speaker-era').style.display = line.era ? 'inline-block' : 'none';
+    $('#dialogue-text').textContent = line.text || '';
+
+    const pFrame = $('#portrait-frame');
+    if (line.portrait && ASSETS.portraits[line.portrait]) {
+      $('#portrait-img').src = ASSETS.portraits[line.portrait];
+      pFrame.classList.add('show');
+    } else {
+      pFrame.classList.remove('show');
+    }
+
+    if (line.choices && line.choices.length) {
+      $('#dialogue-next').style.display = 'none';
+      choicesWrap.classList.add('active');
+      line.choices.forEach(ch => {
+        const b = document.createElement('button');
+        b.className = 'choice-btn';
+        b.innerHTML = `<span>${ch.label}</span>${ch.tag ? `<span class="choice-tag">${ch.tag}</span>` : ''}`;
+        b.onclick = (e) => {
+          e.stopPropagation();
+          ch.action();
+        };
+        choicesWrap.appendChild(b);
+      });
+    } else {
+      $('#dialogue-next').style.display = 'inline-flex';
+    }
+  }
+
+  function closeDialogue() {
+    $('#dialogue-layer').classList.remove('active');
+    $('#choices-wrap').classList.remove('active');
+    $('#choices-wrap').innerHTML = '';
+  }
+
+  $('#dialogue-box').addEventListener('click', () => {
+    if ($('#choices-wrap').classList.contains('active')) return;
+    renderNextLine();
+  });
+
+  // ==================== SCENE ENGINE ====================
+  function openScene(assetKey, badgeText, zoomClass = '') {
+    currentSceneAssetKey = assetKey;
+    const mainImg = $('#scene-bg-main');
+    const fadeImg = $('#scene-bg-fade');
+    mainImg.className = 'scene-img' + (zoomClass ? ' ' + zoomClass : '');
+    mainImg.src = pickAsset(assetKey);
+    fadeImg.className = 'scene-img fade-layer';
+    fadeImg.src = '';
+    $('#scene-loc-badge').textContent = badgeText;
+    $('#scene-dynamic-layer').innerHTML = '';
+    $('#btn-scene-back').style.display = 'inline-flex';
+    switchScreen('screen-scene');
+  }
+
+  function returnToMap() {
+    closeDialogue();
+    $('#scene-dynamic-layer').innerHTML = '';
+    currentSceneAssetKey = null;
+    switchScreen('screen-map');
+    checkMilestones();
+  }
+
+  function checkMilestones() {
+    const d = state.done;
+    const bothMemories = d.beiqian_memory && d.xinggong_memory;
+    const allNine = Object.values(d).every(Boolean);
+
+    if (bothMemories && !state.endingPlayed) {
+      state.endingPlayed = true;
+      saveState();
+      setTimeout(() => {
+        startDialogue([
+          {
+            speaker: '贺拔宣',
+            era: '永徽三年 · 终幕',
+            portrait: 'protag_652',
+            text: '人来过，事办完了，如今都过去了。山里的水倒是不管这些，照旧这么流着。行了，该下山了。'
+          }
+        ], () => {
+          showToast('九成宫支线《泉声依旧》完成！可继续探索余下印记或返回长安', 3800);
+          if (allNine && !state.allClearShown) {
+            triggerAllClear();
+          }
+        });
+      }, 420);
+    } else if (allNine && !state.allClearShown) {
+      triggerAllClear();
+    }
+  }
+
+  function triggerAllClear() {
+    state.allClearShown = true;
+    saveState();
+    setTimeout(() => {
+      showItemModal(
+        ASSETS.item_bowl,
+        '九成宫探索 100% 达成',
+        '两段往昔回忆、两处唐宫古迹、三件行簿藏品与一碗热气腾腾的贞观水引，皆已收录入册。山中泉声依旧，故人留下的山河还长。',
+        [{ label: '收入行簿', primary: true, action: closeItemModal }]
+      );
+    }, 500);
+  }
+
+  // ==================== BOOK & ITEM MODALS ====================
+  function showBookModal(assetKey, caption, btnLabel, onClose) {
+    currentBookAssetKey = assetKey;
+    $('#book-img').src = pickAsset(assetKey);
+    $('#book-caption').textContent = caption;
+    $('#btn-book-close').textContent = btnLabel || '收入行簿';
+    $('#modal-book').classList.add('active');
+    $('#btn-book-close').onclick = () => {
+      $('#modal-book').classList.remove('active');
+      currentBookAssetKey = null;
+      if (onClose) onClose();
+    };
+  }
+
+  function showItemModal(imgSrc, title, desc, buttons) {
+    $('#item-img').src = imgSrc;
+    $('#item-title').textContent = title;
+    $('#item-desc').textContent = desc;
+    const act = $('#item-actions');
+    act.innerHTML = '';
+    buttons.forEach(b => {
+      const btn = document.createElement('button');
+      btn.className = b.primary ? 'btn-primary' : 'btn-secondary';
+      btn.textContent = b.label;
+      btn.onclick = b.action;
+      act.appendChild(btn);
+    });
+    $('#modal-item').classList.add('active');
+  }
+  function closeItemModal() {
+    $('#modal-item').classList.remove('active');
+  }
+
+  // ==================== 9 NODE HANDLERS ====================
+  const NODE_HANDLERS = {
+    // 1-A. 碑前 · 回忆 (632 杖探醴泉)
+    beiqian_memory() {
+      openScene('mem632_1', '贞观六年（632年）· 杖探醴泉');
+      $('#btn-scene-back').style.display = 'none';
+      startDialogue([
+        { speaker: '长孙皇后', era: '贞观六年', portrait: 'empress_632', text: '出了西廊这许久，山风倒比殿里清凉。阿宣，难得避暑，见你换了这身常裙，看着也松快些。' },
+        { speaker: '贺拔宣', era: '贞观六年', portrait: 'protag_632', text: '平日当值不便。离了长安，松散一回。' },
+        { speaker: '李世民', era: '贞观六年', portrait: 'taizong_632', text: '且慢。你们看这树荫底下，连日天旱，怎么偏这一处土色发潮？' },
+        { speaker: '贺拔宣', era: '贞观六年', portrait: 'protag_632', text: '地气湿重，草色也比旁处深。底下怕是有暗水。' },
+        { speaker: '李世民', era: '贞观六年', portrait: 'taizong_632', text: '阿宣，把杖给我，探一探便知。' }
+      ], () => {
+        const layer = $('#scene-dynamic-layer');
+        const btn = document.createElement('button');
+        btn.className = 'scene-hotspot';
+        btn.style.left = isPortrait() ? '50%' : '52%';
+        btn.style.top = isPortrait() ? '74%' : '82%';
+        btn.innerHTML = '<span class="hotspot-dot"></span><span>以杖探土</span>';
+        btn.onclick = () => {
+          layer.innerHTML = '';
+          currentSceneAssetKey = 'mem632_2';
+          $('#scene-bg-main').src = pickAsset('mem632_2');
+          startDialogue([
+            { speaker: '李世民', era: '贞观六年', portrait: 'taizong_632', text: '果然是活泉！清亮得很。关中今岁少雨，山里平白得这一眼水，行宫上下都省事了。' },
+            { speaker: '长孙皇后', era: '贞观六年', portrait: 'empress_632', text: '水清如此，味儿必甘。待回程时，我再过来看一眼。' },
+            { speaker: '李世民', era: '贞观六年', portrait: 'taizong_632', text: '往后每岁夏初来避暑，我都陪你来看。' }
+          ], () => {
+            // 同机位今昔叠化回 652 醴泉修复版
+            const fadeImg = $('#scene-bg-fade');
+            fadeImg.src = pickAsset('liquan');
+            $('#scene-loc-badge').textContent = '永徽三年（652年）· 泉声依旧';
+            requestAnimationFrame(() => fadeImg.classList.add('visible'));
+            setTimeout(() => {
+              state.done.beiqian_memory = true;
+              saveState();
+              showToast('行簿已录入：贞观六年 · 发现醴泉');
+              returnToMap();
+            }, 1350);
+          });
+        };
+        layer.appendChild(btn);
+      });
+    },
+
+    // 1-B. 碑前 · 收藏 (九成宫醴泉铭摹录)
+    beiqian_collect() {
+      openScene('liquan', '碑前 · 《九成宫醴泉铭》', 'zoom-stele');
+      const layer = $('#scene-dynamic-layer');
+      const btn = document.createElement('button');
+      btn.className = 'scene-hotspot';
+      btn.style.left = isPortrait() ? '30%' : '45%';
+      btn.style.top = isPortrait() ? '42%' : '40%';
+      btn.innerHTML = '<span class="hotspot-dot"></span><span>查看石碑并摹录</span>';
+      btn.onclick = () => {
+        showBookModal('book_stele', '《九成宫醴泉铭》摹录 · 魏徵撰文，欧阳询书丹', '收入行簿', () => {
+          state.done.beiqian_collect = true;
+          saveState();
+          showToast('已收录收藏：《九成宫醴泉铭》摹录');
+          returnToMap();
+        });
+      };
+      layer.appendChild(btn);
+    },
+
+    // 2-A. 醴泉 · 古迹
+    liquan_site() {
+      openScene('liquan', '古迹 · 九成宫醴泉', 'zoom-spring');
+      state.done.liquan_site = true;
+      saveState();
+      showToast('已收录地标：九成宫醴泉');
+      $('#scene-dynamic-layer').innerHTML = `
+        <div class="monument-card">
+          <div class="monument-header">
+            <div class="monument-title">九成宫醴泉 <span class="monument-tag">古迹已收录</span></div>
+          </div>
+          <div class="monument-text">贞观六年四月，太宗与长孙皇后在九成宫散步，见西墙根潮湿，以杖导之，清泉涌出，味甘如醴。因名醴泉，后立碑记其事。</div>
+          <div class="monument-actions">
+            <button class="btn-primary" id="btn-site-back">返回舆图</button>
+          </div>
+        </div>
+      `;
+      $('#btn-site-back').onclick = returnToMap;
+    },
+
+    // 3-A. 行宫 · 古迹
+    xinggong_site() {
+      openScene('xinggong', '古迹 · 九成宫行宫');
+      state.done.xinggong_site = true;
+      saveState();
+      showToast('已收录地标：九成宫行宫');
+      $('#scene-dynamic-layer').innerHTML = `
+        <div class="monument-card">
+          <div class="monument-header">
+            <div class="monument-title">九成宫行宫 <span class="monument-tag">古迹已收录</span></div>
+          </div>
+          <div class="monument-text">原为隋代仁寿宫，贞观五年修缮更名九成宫，永徽二年改称万年宫。太宗一生五次来此避暑，既是休养之地，也常在此召见群臣、议决国政。</div>
+          <div class="monument-actions">
+            <button class="btn-primary" id="btn-site-back">返回舆图</button>
+          </div>
+        </div>
+      `;
+      $('#btn-site-back').onclick = returnToMap;
+    },
+
+    // 3-B. 行宫 · 回忆 (634 病榻守礼 一镜到底)
+    xinggong_memory() {
+      openScene('mem634', '贞观八年（634年）· 病榻守礼');
+      $('#btn-scene-back').style.display = 'none';
+      startDialogue([
+        { speaker: '贺拔宣', era: '贞观八年', portrait: 'protag_634', text: '脉象仍虚，娘娘今日不宜久谈。' },
+        { speaker: '李承乾', era: '贞观八年', portrait: 'chengqian_634', text: '阿娘，方才我在外头已托房相去劝父皇，想请旨大赦天下囚徒、度人入道，为您祈福。' },
+        { speaker: '长孙皇后', era: '贞观八年', portrait: 'empress_634', text: '承乾，糊涂。死生有命，非祈福所能改。大赦乃国之重典，你父皇最忌妄赦坏法，岂能因我一己之病，坏了朝廷规矩。' },
+        { speaker: '李世民', era: '贞观八年', portrait: 'taizong_634', text: '房玄龄方才来奏过了。我知道不合规制，御史台必会上谏。可承乾一片孝心，我也想替你尽一份力——破这一次例，无妨。' },
+        { speaker: '长孙皇后', era: '贞观八年', portrait: 'empress_634', text: '陛下，国法是君臣共立的，天下人皆仰望于您。今日为私情破例，明日便有人援例相求。若叫史官记下陛下因私废法，我便是在病中，也难安寝。' },
+        { speaker: '李世民', era: '贞观八年', portrait: 'taizong_634', text: '……病成这样，还是寸步不让。罢了，朕这就令人撤回旨意。' },
+        { speaker: '长孙皇后', era: '贞观八年', portrait: 'empress_634', text: '如此甚好。承乾，你先退下歇息，别让你父皇两头挂心。' },
+        { speaker: '贺拔宣', era: '贞观八年', portrait: 'protag_634', text: '太子殿下，随我出去吧。' }
+      ], () => {
+        state.done.xinggong_memory = true;
+        saveState();
+        showToast('行簿已录入：贞观八年 · 皇后病中');
+        returnToMap();
+      });
+    },
+
+    // 3-C. 行宫 · 收藏 (莲花纹瓦当)
+    xinggong_collect() {
+      openScene('wadang', '行宫檐端 · 莲花纹瓦当');
+      const layer = $('#scene-dynamic-layer');
+      const btn = document.createElement('button');
+      btn.className = 'scene-hotspot';
+      btn.style.left = '50%';
+      btn.style.top = isPortrait() ? '42%' : '54%';
+      btn.innerHTML = '<span class="hotspot-dot"></span><span>拓录莲花纹瓦当</span>';
+      btn.onclick = () => {
+        showBookModal('book_wadang', '瓦当图鉴 · 贞观官窑八瓣莲花纹瓦当', '收入行簿', () => {
+          state.done.xinggong_collect = true;
+          saveState();
+          showToast('已收录收藏：莲花纹瓦当');
+          returnToMap();
+        });
+      };
+      layer.appendChild(btn);
+    },
+
+    // 3-D. 行宫 · 交谈 (宫苑旧人)
+    xinggong_talk() {
+      openScene('xinggong', '行宫廊下 · 宫苑旧人');
+      const layer = $('#scene-dynamic-layer');
+      const btn = document.createElement('button');
+      btn.className = 'scene-hotspot';
+      btn.style.left = isPortrait() ? '66%' : '60.5%';
+      btn.style.top = isPortrait() ? '72%' : '67%';
+      btn.innerHTML = '<span class="hotspot-dot"></span><span>与旧人交谈</span>';
+      btn.onclick = () => {
+        layer.innerHTML = '';
+        if (state.done.xinggong_talk && state.returnedOnce) {
+          startDialogue([
+            { speaker: '宫苑旧人', era: '永徽三年', portrait: 'attendant_652', text: '陶女官又上山来了？碑还在那儿，水也还流着。饿了就去灶间烧水，柴火我都劈好了。' },
+            { speaker: '贺拔宣', era: '永徽三年', portrait: 'protag_652', text: '谢了，我再转转。' }
+          ], returnToMap);
+          return;
+        }
+        startDialogue([
+          { speaker: '宫苑旧人', era: '永徽三年', portrait: 'attendant_652', text: '我听着脚步声就熟……是陶女官？这宫里头，走路没声儿、一进门先打量四周的，当年也就你一个。' },
+          { speaker: '贺拔宣', era: '永徽三年', portrait: 'protag_652', text: '老丈眼力还没花。这些年一直留在这儿？' },
+          { speaker: '宫苑旧人', era: '永徽三年', portrait: 'attendant_652', text: '岁数大了，回长安也没去处，留在山里扫扫院子，清静。陶女官跑这么远，怎么又回九成宫来了？' },
+          { speaker: '贺拔宣', era: '永徽三年', portrait: 'protag_652', text: '路过关中，顺道上山看看。' }
+        ], showAttendantChoices);
+      };
+      layer.appendChild(btn);
+    },
+
+    // 4-A. 灶间 · 烹饪 (三步水引)
+    zaojian_cook() {
+      if (!state.hasFlour) {
+        openScene('zaojian', '灶间小院');
+        startDialogue([
+          { speaker: '贺拔宣', era: '永徽三年', portrait: 'protag_652', text: '灶里火还温着，就是没面粉。先去行宫廊下找那位老丈问问。' }
+        ], returnToMap);
+        return;
+      }
+      runCookingStep(1);
+    },
+
+    // 4-B. 灶间 · 收藏 (二人对坐同食 & 水引食方)
+    zaojian_collect() {
+      if (!state.hasCooked && !state.done.zaojian_collect) {
+        showToast('食案还空着，先在灶台把水引煮好吧');
+        return;
+      }
+      openScene('eat_together', '灶间小院 · 共食水引');
+      $('#btn-scene-back').style.display = 'none';
+      startDialogue([
+        { speaker: '宫苑旧人', era: '永徽三年', portrait: 'attendant_652', text: '没生疏，还是从前的味儿。当年这灶间一顿要下两大锅，卫士内侍蹲满一坡；如今一锅只煮两碗，倒显得锅太大了。' },
+        { speaker: '贺拔宣', era: '永徽三年', portrait: 'protag_652', text: '水宽，面才利落。趁热吃吧。' },
+        { speaker: '宫苑旧人', era: '永徽三年', portrait: 'attendant_652', text: '吃罢你把方子记在行簿里。往后独行在外，想尝口关中旧味，自己也能做。' }
+      ], () => {
+        showBookModal('book_shuiyin', '《水引食方》· 齐民要术旧法', '收入行簿', () => {
+          state.done.zaojian_collect = true;
+          saveState();
+          showToast('已收录收藏：《水引食方》');
+          returnToMap();
+        });
+      });
+    }
+  };
+
+  function showAttendantChoices() {
+    startDialogue([
+      {
+        speaker: '宫苑旧人',
+        era: '永徽三年',
+        portrait: 'attendant_652',
+        text: '难得见着故人，想问些什么？',
+        choices: [
+          {
+            label: '问问行宫近况',
+            tag: state.talkedStatus ? '已问过' : '',
+            action: () => {
+              state.talkedStatus = true;
+              saveState();
+              startDialogue([
+                { speaker: '宫苑旧人', era: '永徽三年', portrait: 'attendant_652', text: '去年朝廷下了旨，把这儿改名叫万年宫了。可我们这些老人嘴上顺口，还是管它叫九成宫。圣驾还没来过，院子自然冷清；不过房子都还结实，松树底下那块碑也没动。你顺着水沟走过去，醴泉还在往外冒水呢。' }
+              ], showAttendantChoices);
+            }
+          },
+          {
+            label: '聊聊从前的饮食',
+            tag: state.hasFlour ? '已领麦粉' : '领取麦粉',
+            action: () => {
+              startDialogue([
+                { speaker: '贺拔宣', era: '永徽三年', portrait: 'protag_652', text: '方才路过灶间，见烟囱还冒着烟。' },
+                { speaker: '宫苑旧人', era: '永徽三年', portrait: 'attendant_652', text: '一人守山，总要吃口热食。陶女官还记得不？当年陛下夜里议政，灶上常煮水引，汤清省事。那会儿常是你来端。' },
+                { speaker: '贺拔宣', era: '永徽三年', portrait: 'protag_652', text: '记得。你抻的面薄，入汤即熟。' },
+                { speaker: '宫苑旧人', era: '永徽三年', portrait: 'attendant_652', text: '如今手劲不如从前了。灶下火还温着，这儿有新磨的麦粉，你手艺若没丢，顺手抻两碗？' },
+                { speaker: '贺拔宣', era: '永徽三年', portrait: 'protag_652', text: '好。' }
+              ], () => {
+                state.hasFlour = true;
+                state.done.xinggong_talk = true;
+                saveState();
+                showItemModal(
+                  ASSETS.item_flour,
+                  '获得道具：新磨麦粉',
+                  '宫苑旧人赠予的一袋新磨麦粉。现在可以前往【灶间】起锅煮两碗热腾腾的贞观水引了。',
+                  [
+                    { label: '直接前往灶间', primary: true, action: () => { closeItemModal(); NODE_HANDLERS.zaojian_cook(); } },
+                    { label: '先返回舆图', primary: false, action: () => { closeItemModal(); returnToMap(); } }
+                  ]
+                );
+              });
+            }
+          },
+          {
+            label: '告辞，去别处看看',
+            action: returnToMap
+          }
+        ]
+      }
+    ]);
+  }
+
+  function runCookingStep(step) {
+    const steps = [
+      { key: 'cook_1', badge: '灶间烹饪 · 一 / 和面', desc: '舀一瓢山泉冷水，把麦粉和成光面团。', btn: '舀泉水和面' },
+      { key: 'cook_2', badge: '灶间烹饪 · 二 / 抻面', desc: '按《齐民要术》旧法搓成细条，浸水润透，捻成韭叶宽的薄面。', btn: '浸水抻成韭叶宽' },
+      { key: 'cook_3', badge: '灶间烹饪 · 三 / 入锅', desc: '水开了下面，滚两滚浮起来，撒把葱花就能出锅。', btn: '沸汤下锅出面' }
+    ];
+    const info = steps[step - 1];
+    openScene(info.key, info.badge);
+    $('#scene-dynamic-layer').innerHTML = `
+      <div class="cook-panel">
+        <div class="cook-steps-dots">
+          <span class="cook-pill ${step === 1 ? 'current' : 'done'}">① 和面</span>
+          <span>→</span>
+          <span class="cook-pill ${step === 2 ? 'current' : (step > 2 ? 'done' : '')}">② 抻面</span>
+          <span>→</span>
+          <span class="cook-pill ${step === 3 ? 'current' : ''}">③ 入锅</span>
+        </div>
+        <div class="cook-desc">${info.desc}</div>
+        <div class="cook-actions">
+          <button class="btn-primary" id="btn-cook-next">${info.btn}</button>
+        </div>
+      </div>
+    `;
+    $('#btn-cook-next').onclick = () => {
+      if (step < 3) {
+        runCookingStep(step + 1);
+      } else {
+        state.hasCooked = true;
+        state.done.zaojian_cook = true;
+        saveState();
+        showItemModal(
+          ASSETS.item_bowl,
+          '水引出锅',
+          '两碗清汤热面已经盛好，麦香扑鼻。趁热端去小院食案，邀老丈一同吃面吧。',
+          [
+            { label: '端去食案同食', primary: true, action: () => { closeItemModal(); NODE_HANDLERS.zaojian_collect(); } },
+            { label: '先返回舆图', primary: false, action: () => { closeItemModal(); returnToMap(); } }
+          ]
+        );
+      }
+    };
+  }
+
+  // ==================== JOURNAL (行簿) ====================
+  function renderJournal() {
+    const body = $('#journal-body');
+    body.innerHTML = '';
+    const d = state.done;
+
+    if (activeJournalTab === 'memories') {
+      const items = [
+        {
+          unlocked: d.beiqian_memory,
+          title: '贞观六年（632年）· 发现醴泉',
+          desc: '夏初避暑九成宫，太宗与长孙皇后西廊闲步，以杖探湿土而清泉涌出，味甘如醴。',
+          replay: () => { $('#modal-journal').classList.remove('active'); NODE_HANDLERS.beiqian_memory(); }
+        },
+        {
+          unlocked: d.xinggong_memory,
+          title: '贞观八年（634年）· 皇后病中',
+          desc: '长孙皇后病重，太子承乾托房玄龄请大赦度人祈福。太宗一度动摇，终被皇后劝止，撤旨守法。',
+          replay: () => { $('#modal-journal').classList.remove('active'); NODE_HANDLERS.xinggong_memory(); }
+        }
+      ];
+      items.forEach(it => {
+        const div = document.createElement('div');
+        div.className = 'journal-entry' + (it.unlocked ? '' : ' locked-entry');
+        div.innerHTML = `
+          <div>
+            <h4>${it.unlocked ? it.title : '？？？ · 未触发回忆'}</h4>
+            <p>${it.unlocked ? it.desc : '探索九成宫舆图上的卷云图标以唤醒往昔回忆。'}</p>
+          </div>
+          ${it.unlocked ? '<button class="btn-secondary">重看</button>' : ''}
+        `;
+        if (it.unlocked) div.querySelector('button').onclick = it.replay;
+        body.appendChild(div);
+      });
+    } else if (activeJournalTab === 'sites') {
+      const sites = [
+        {
+          unlocked: d.liquan_site,
+          title: '九成宫醴泉',
+          desc: '贞观六年四月，太宗与长孙皇后在九成宫散步，见西墙根潮湿，以杖导之，清泉涌出，味甘如醴。因名醴泉，后立碑记其事。'
+        },
+        {
+          unlocked: d.xinggong_site,
+          title: '九成宫行宫',
+          desc: '原为隋代仁寿宫，贞观五年修缮更名九成宫，永徽二年改称万年宫。太宗一生五次来此避暑，既是休养之地，也常在此召见群臣、议决国政。'
+        }
+      ];
+      sites.forEach(s => {
+        const div = document.createElement('div');
+        div.className = 'journal-entry' + (s.unlocked ? '' : ' locked-entry');
+        div.innerHTML = `
+          <div>
+            <h4>${s.unlocked ? s.title : '？？？ · 未收录古迹'}</h4>
+            <p>${s.unlocked ? s.desc : '点击舆图上的殿门图标打卡收录。'}</p>
+          </div>
+        `;
+        body.appendChild(div);
+      });
+    } else {
+      const cols = [
+        {
+          unlocked: d.beiqian_collect,
+          title: '《九成宫醴泉铭》摹录',
+          desc: '魏徵撰文，欧阳询书丹。字势方正险峻，既记醴泉祥瑞，也借题劝谏居安思危。',
+          book: 'book_stele'
+        },
+        {
+          unlocked: d.xinggong_collect,
+          title: '瓦当图鉴 · 莲花纹瓦当',
+          desc: '行宫檐端所见，八瓣莲花纹，烧制规整厚实，是贞观年间官窑修缮行宫的旧物。',
+          book: 'book_wadang'
+        },
+        {
+          unlocked: d.zaojian_collect,
+          title: '水引食方',
+          desc: '做法见于《齐民要术》。冷水和面，浸水捻薄如韭叶，沸汤下锅即熟，是唐人行役、夜值时最常吃的面食。',
+          book: 'book_shuiyin'
+        }
+      ];
+      cols.forEach(c => {
+        const div = document.createElement('div');
+        div.className = 'journal-entry' + (c.unlocked ? '' : ' locked-entry');
+        div.innerHTML = `
+          <div>
+            <h4>${c.unlocked ? c.title : '？？？ · 未收录藏品'}</h4>
+            <p>${c.unlocked ? c.desc : '点击舆图上的锦囊图标探索收集。'}</p>
+          </div>
+          ${c.unlocked ? '<button class="btn-secondary">翻阅行簿</button>' : ''}
+        `;
+        if (c.unlocked) {
+          div.querySelector('button').onclick = () => {
+            showBookModal(c.book, c.title, '返回行簿');
+          };
+        }
+        body.appendChild(div);
+      });
+    }
+  }
+
+  // ==================== EVENTS ====================
+  $('#btn-start-branch').addEventListener('click', () => {
+    state.started = true;
+    saveState();
+    switchScreen('screen-map');
+    if (!state.introPlayed) {
+      const stage = $('#map-stage');
+      stage.classList.add('intro-zoom');
+      setTimeout(() => {
+        startDialogue([
+          {
+            speaker: '贺拔宣',
+            era: '永徽三年（652年）',
+            portrait: 'protag_652',
+            text: '长安城里早就换了年号，这山谷里倒什么也没变。水还在流。'
+          }
+        ], () => {
+          stage.classList.remove('intro-zoom');
+          state.introPlayed = true;
+          saveState();
+          showToast('点击舆图上的图标自由探索九成宫');
+        });
+      }, 450);
+    }
+  });
+
+  function resetAll() {
+    if (!confirm('确定清空九成宫探索进度并重新开始吗？')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    state = defaultState();
+    closeDialogue();
+    switchScreen('screen-title');
+    showToast('已重置九成宫支线进度');
+  }
+  $('#btn-reset-title').addEventListener('click', resetAll);
+  $('#btn-reset-map').addEventListener('click', resetAll);
+
+  $('#btn-back-changan').addEventListener('click', () => {
+    if (state.done.xinggong_talk) {
+      state.returnedOnce = true;
+      saveState();
+    }
+    closeDialogue();
+    switchScreen('screen-title');
+    showToast('进度已保存，可随时继续探索');
+  });
+
+  $('#btn-scene-back').addEventListener('click', returnToMap);
+
+  $$('.map-node').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.id;
+      if (NODE_HANDLERS[id]) NODE_HANDLERS[id]();
+    });
+  });
+
+  $('#btn-open-journal').addEventListener('click', () => {
+    renderJournal();
+    $('#modal-journal').classList.add('active');
+  });
+  $('#btn-journal-close').addEventListener('click', () => {
+    $('#modal-journal').classList.remove('active');
+  });
+  $('#modal-journal').addEventListener('click', (e) => {
+    if (e.target === $('#modal-journal')) $('#modal-journal').classList.remove('active');
+  });
+  $('#modal-book').addEventListener('click', (e) => {
+    if (e.target === $('#modal-book')) $('#btn-book-close').click();
+  });
+  $$('.journal-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      $$('.journal-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      activeJournalTab = tab.dataset.tab;
+      renderJournal();
+    });
+  });
+
+  // Mobile portrait map quick-pan buttons
+  $$('#mobile-map-nav button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $$('#mobile-map-nav button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const scroller = $('#map-scroll');
+      const ratio = parseFloat(btn.dataset.pan);
+      const maxScroll = scroller.scrollWidth - scroller.clientWidth;
+      scroller.scrollTo({ left: maxScroll * ratio, behavior: 'smooth' });
+    });
+  });
+
+  // Responsive swap between landscape & portrait assets on resize
+  window.addEventListener('resize', () => {
+    $('#title-bg-img').src = pickAsset('title');
+    if (currentSceneAssetKey) {
+      $('#scene-bg-main').src = pickAsset(currentSceneAssetKey);
+    }
+    if (currentBookAssetKey) {
+      $('#book-img').src = pickAsset(currentBookAssetKey);
+    }
+  });
+
+  // Init
+  refreshTitleUI();
+})();
+</script>
+</body>
+</html>
