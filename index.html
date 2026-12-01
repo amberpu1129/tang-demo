@@ -79,6 +79,9 @@
   #screen-title.active .title-bg {
     transform: scale(1.03);
   }
+  img.image-unavailable {
+    visibility: hidden;
+  }
   .title-vignette {
     position: absolute;
     inset: 0;
@@ -453,6 +456,8 @@
   /* In-scene clickable hotspot button */
   .scene-hotspot {
     position: absolute;
+    left: var(--land-left);
+    top: var(--land-top);
     transform: translate(-50%, -50%);
     z-index: 15;
     display: inline-flex;
@@ -970,8 +975,17 @@
     .title-overlay {
       left: 50%;
       top: 10%;
+      width: calc(100% - 32px);
       transform: translateX(-50%);
       gap: 20px;
+    }
+    .btn-plaque {
+      gap: 10px;
+      padding-inline: 16px;
+      font-size: clamp(18px, 5.5vw, 22px);
+    }
+    #btn-start-label {
+      white-space: nowrap;
     }
     .title-vertical {
       writing-mode: horizontal-tb;
@@ -1020,6 +1034,10 @@
       transform: scale(1.16);
       transform-origin: 32% 40%;
     }
+    .scene-hotspot {
+      left: var(--port-left);
+      top: var(--port-top);
+    }
   }
 </style>
 </head>
@@ -1028,7 +1046,10 @@
 
   <!-- ==================== 0. TITLE SCREEN ==================== -->
   <section id="screen-title" class="screen active">
-    <img id="title-bg-img" class="title-bg" alt="大唐凤影">
+    <picture>
+      <source media="(max-aspect-ratio: 1/1)" srcset="assets/s03.jpg">
+      <img id="title-bg-img" class="title-bg" src="assets/s02.jpg" alt="" fetchpriority="high">
+    </picture>
     <div class="title-vignette"></div>
     <div class="title-overlay">
       <div class="title-calligraphy-wrap">
@@ -1071,7 +1092,7 @@
 
     <div class="map-scroll-viewport" id="map-scroll">
       <div class="map-stage" id="map-stage">
-        <img class="map-img" src="assets/s01.jpg" alt="九成宫舆图">
+        <img class="map-img" src="assets/s01.jpg" alt="九成宫舆图" fetchpriority="low">
 
         <!-- 碑前 (左) -->
         <button class="map-node" data-id="beiqian_memory" style="left:11.75%; top:74.3%;">
@@ -1204,10 +1225,6 @@
 (() => {
   // ==================== ASSETS ====================
   const ASSETS = {
-    title: {
-      land: 'assets/s02.jpg',
-      port: 'assets/s03.jpg'
-    },
     liquan: {
       land: 'assets/s04.jpg',
       port: 'assets/s05.jpg'
@@ -1324,14 +1341,28 @@
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
   }
 
-  function isPortrait() {
-    return window.innerHeight > window.innerWidth;
+  const portraitMedia = window.matchMedia('(max-aspect-ratio: 1/1)');
+
+  function setResponsiveImage(img, assetKey) {
+    const { port, land } = ASSETS[assetKey];
+    const preferred = portraitMedia.matches ? port : land;
+    const fallback = portraitMedia.matches ? land : port;
+    img.classList.remove('image-unavailable');
+    img.onerror = () => {
+      if (img.getAttribute('src') === preferred) {
+        img.src = fallback;
+      } else {
+        img.classList.add('image-unavailable');
+      }
+    };
+    img.src = preferred;
   }
-  function pickAsset(key) {
-    const entry = ASSETS[key];
-    if (!entry) return '';
-    if (typeof entry === 'string') return entry;
-    return isPortrait() ? entry.port : entry.land;
+
+  function setHotspotPosition(button, landLeft, landTop, portLeft, portTop) {
+    button.style.setProperty('--land-left', landLeft);
+    button.style.setProperty('--land-top', landTop);
+    button.style.setProperty('--port-left', portLeft);
+    button.style.setProperty('--port-top', portTop);
   }
 
   // ==================== UI HELPERS ====================
@@ -1362,7 +1393,6 @@
   }
 
   function refreshTitleUI() {
-    $('#title-bg-img').src = pickAsset('title');
     const hasProgress = state.started || Object.values(state.done).some(Boolean);
     $('#btn-start-label').textContent = hasProgress ? '继续探索九成宫' : '开启九成宫支线';
     $('#btn-reset-title').style.display = hasProgress ? 'inline-block' : 'none';
@@ -1394,47 +1424,40 @@
   // ==================== IMAGE PRELOADER & CACHE ====================
   const IMAGE_CACHE = new Map();
   let portraitReqId = 0;
+  let backgroundPreloadStarted = false;
 
   function preloadImage(url) {
-    if (!url) return Promise.resolve();
     const existing = IMAGE_CACHE.get(url);
-    if (existing) {
-      if (existing.complete && existing.naturalWidth > 0) return Promise.resolve(existing);
-      return existing._promise || Promise.resolve(existing);
-    }
+    if (existing) return existing;
+
     const img = new Image();
     img.decoding = 'async';
-    const p = new Promise(resolve => {
+    const request = new Promise(resolve => {
       img.onload = () => resolve(img);
-      img.onerror = () => resolve(img);
+      img.onerror = () => {
+        IMAGE_CACHE.delete(url);
+        resolve(null);
+      };
     });
-    img._promise = p;
+    IMAGE_CACHE.set(url, request);
     img.src = url;
-    IMAGE_CACHE.set(url, img);
-    return p;
-  }
-
-  function isImageReady(url) {
-    const img = IMAGE_CACHE.get(url);
-    return !!(img && img.complete && img.naturalWidth > 0);
+    return request;
   }
 
   async function startBackgroundPreload() {
-    const mode = isPortrait() ? 'port' : 'land';
-    // Priority 1: map + all 9 character portraits + items (fast dialogue switching)
+    if (backgroundPreloadStarted) return;
+    backgroundPreloadStarted = true;
+    const mode = portraitMedia.matches ? 'port' : 'land';
+    // Priority 1: character portraits and items.
     const priorityUrls = [
-      pickAsset('map'),
       ...Object.values(ASSETS.portraits),
       ASSETS.item_flour,
       ASSETS.item_bowl
     ];
     // Priority 2: all scene & book images for current orientation
     const sceneUrls = [];
-    for (const [k, v] of Object.entries(ASSETS)) {
-      if (k === 'portraits' || k === 'title' || k === 'map') continue;
-      if (v && typeof v === 'object' && v[mode]) {
-        sceneUrls.push(v[mode]);
-      }
+    for (const asset of Object.values(ASSETS)) {
+      if (asset[mode]) sceneUrls.push(asset[mode]);
     }
     const runBatch = async (urls, concurrency) => {
       let i = 0;
@@ -1491,14 +1514,15 @@
       pFrame.classList.add('show');
       if (pImg.getAttribute('src') === targetUrl && pImg.complete && pImg.naturalWidth > 0) {
         pImg.classList.remove('loading');
-      } else if (isImageReady(targetUrl)) {
-        pImg.src = targetUrl;
-        pImg.classList.remove('loading');
       } else {
         // Hide previous character immediately so speaker & portrait never mismatch
         pImg.classList.add('loading');
-        preloadImage(targetUrl).then(() => {
+        preloadImage(targetUrl).then(image => {
           if (reqId !== portraitReqId) return;
+          if (!image) {
+            pFrame.classList.remove('show');
+            return;
+          }
           pImg.src = targetUrl;
           pImg.classList.remove('loading');
         });
@@ -1526,6 +1550,7 @@
   }
 
   function closeDialogue() {
+    ++portraitReqId;
     $('#dialogue-layer').classList.remove('active');
     $('#choices-wrap').classList.remove('active');
     $('#choices-wrap').innerHTML = '';
@@ -1542,9 +1567,10 @@
     const mainImg = $('#scene-bg-main');
     const fadeImg = $('#scene-bg-fade');
     mainImg.className = 'scene-img' + (zoomClass ? ' ' + zoomClass : '');
-    mainImg.src = pickAsset(assetKey);
+    setResponsiveImage(mainImg, assetKey);
     fadeImg.className = 'scene-img fade-layer';
-    fadeImg.src = '';
+    fadeImg.onerror = null;
+    fadeImg.removeAttribute('src');
     $('#scene-loc-badge').textContent = badgeText;
     $('#scene-dynamic-layer').innerHTML = '';
     $('#btn-scene-back').style.display = 'inline-flex';
@@ -1603,7 +1629,7 @@
   // ==================== BOOK & ITEM MODALS ====================
   function showBookModal(assetKey, caption, btnLabel, onClose) {
     currentBookAssetKey = assetKey;
-    $('#book-img').src = pickAsset(assetKey);
+    setResponsiveImage($('#book-img'), assetKey);
     $('#book-caption').textContent = caption;
     $('#btn-book-close').textContent = btnLabel || '收入行簿';
     $('#modal-book').classList.add('active');
@@ -1649,13 +1675,12 @@
         const layer = $('#scene-dynamic-layer');
         const btn = document.createElement('button');
         btn.className = 'scene-hotspot';
-        btn.style.left = isPortrait() ? '50%' : '52%';
-        btn.style.top = isPortrait() ? '74%' : '82%';
+        setHotspotPosition(btn, '52%', '82%', '50%', '74%');
         btn.innerHTML = '<span class="hotspot-dot"></span><span>以杖探土</span>';
         btn.onclick = () => {
           layer.innerHTML = '';
           currentSceneAssetKey = 'mem632_2';
-          $('#scene-bg-main').src = pickAsset('mem632_2');
+          setResponsiveImage($('#scene-bg-main'), currentSceneAssetKey);
           startDialogue([
             { speaker: '李世民', era: '贞观六年', portrait: 'taizong_632', text: '果然是活泉！清亮得很。关中今岁少雨，山里平白得这一眼水，行宫上下都省事了。' },
             { speaker: '长孙皇后', era: '贞观六年', portrait: 'empress_632', text: '水清如此，味儿必甘。待回程时，我再过来看一眼。' },
@@ -1663,7 +1688,7 @@
           ], () => {
             // 同机位今昔叠化回 652 醴泉修复版
             const fadeImg = $('#scene-bg-fade');
-            fadeImg.src = pickAsset('liquan');
+            setResponsiveImage(fadeImg, 'liquan');
             $('#scene-loc-badge').textContent = '永徽三年（652年）· 泉声依旧';
             requestAnimationFrame(() => fadeImg.classList.add('visible'));
             setTimeout(() => {
@@ -1684,8 +1709,7 @@
       const layer = $('#scene-dynamic-layer');
       const btn = document.createElement('button');
       btn.className = 'scene-hotspot';
-      btn.style.left = isPortrait() ? '30%' : '45%';
-      btn.style.top = isPortrait() ? '42%' : '40%';
+      setHotspotPosition(btn, '45%', '40%', '30%', '42%');
       btn.innerHTML = '<span class="hotspot-dot"></span><span>查看石碑并摹录</span>';
       btn.onclick = () => {
         showBookModal('book_stele', '《九成宫醴泉铭》摹录 · 魏徵撰文，欧阳询书丹', '收入行簿', () => {
@@ -1765,8 +1789,7 @@
       const layer = $('#scene-dynamic-layer');
       const btn = document.createElement('button');
       btn.className = 'scene-hotspot';
-      btn.style.left = '50%';
-      btn.style.top = isPortrait() ? '42%' : '54%';
+      setHotspotPosition(btn, '50%', '54%', '50%', '42%');
       btn.innerHTML = '<span class="hotspot-dot"></span><span>拓录莲花纹瓦当</span>';
       btn.onclick = () => {
         showBookModal('book_wadang', '瓦当图鉴 · 贞观官窑八瓣莲花纹瓦当', '收入行簿', () => {
@@ -1785,8 +1808,7 @@
       const layer = $('#scene-dynamic-layer');
       const btn = document.createElement('button');
       btn.className = 'scene-hotspot';
-      btn.style.left = isPortrait() ? '66%' : '60.5%';
-      btn.style.top = isPortrait() ? '72%' : '67%';
+      setHotspotPosition(btn, '60.5%', '67%', '66%', '72%');
       btn.innerHTML = '<span class="hotspot-dot"></span><span>与旧人交谈</span>';
       btn.onclick = () => {
         layer.innerHTML = '';
@@ -2043,6 +2065,7 @@
     state.started = true;
     saveState();
     switchScreen('screen-map');
+    startBackgroundPreload();
     if (!state.introPlayed) {
       const stage = $('#map-stage');
       stage.classList.add('intro-zoom');
@@ -2128,20 +2151,32 @@
     });
   });
 
-  // Responsive swap between landscape & portrait assets on resize
-  window.addEventListener('resize', () => {
-    $('#title-bg-img').src = pickAsset('title');
+  portraitMedia.addEventListener('change', () => {
     if (currentSceneAssetKey) {
-      $('#scene-bg-main').src = pickAsset(currentSceneAssetKey);
+      setResponsiveImage($('#scene-bg-main'), currentSceneAssetKey);
+      const fadeImg = $('#scene-bg-fade');
+      if (fadeImg.classList.contains('visible')) setResponsiveImage(fadeImg, 'liquan');
     }
     if (currentBookAssetKey) {
-      $('#book-img').src = pickAsset(currentBookAssetKey);
+      setResponsiveImage($('#book-img'), currentBookAssetKey);
     }
   });
 
+  const titleImage = $('#title-bg-img');
+  const portraitSource = titleImage.previousElementSibling;
+  function handleTitleImageError() {
+    if (portraitMedia.matches && portraitSource.hasAttribute('srcset')) {
+      portraitSource.removeAttribute('srcset');
+    } else {
+      titleImage.classList.add('image-unavailable');
+    }
+  }
+  titleImage.addEventListener('error', handleTitleImageError);
+  titleImage.addEventListener('load', () => titleImage.classList.remove('image-unavailable'));
+  if (titleImage.complete && titleImage.naturalWidth === 0) handleTitleImageError();
+
   // Init
   refreshTitleUI();
-  setTimeout(startBackgroundPreload, 300);
 })();
 </script>
 </body>
